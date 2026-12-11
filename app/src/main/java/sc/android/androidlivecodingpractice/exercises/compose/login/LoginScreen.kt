@@ -1,141 +1,245 @@
 package sc.android.androidlivecodingpractice.exercises.compose.login
 
-import android.R.attr.button
-import android.R.attr.label
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation.Companion.keyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import sc.android.androidlivecodingpractice.ui.theme.Typography
 
 @Composable
 fun LoginScreen(
     modifier: Modifier
 ){
-    var email by remember { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var passwordVisibility by remember { mutableStateOf(false) }
 
+    val focusController = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val scrollState = rememberScrollState()
+
+
+    //parent column
 
     Column(
-        modifier= Modifier
+        modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .imePadding()
+            .verticalScroll(scrollState)
+            .clickable {
+                focusController.clearFocus()
+                keyboardController?.hide()
+            }
+            .padding(40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        //1. Welcome heading and subtitle.
 
-        Text(
-            text="Welcome Back!",
-            fontWeight = FontWeight.Medium,
-            style= MaterialTheme.typography.headlineMedium
-        )
+        //welcome text column
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
 
-        Text(
-            text="Sign in to continue",
-            //fontWeight = FontWeight.SemiBold,
-            style= MaterialTheme.typography.titleLarge
-        )
+            Text(
+                text = "Welcome Back!",
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.headlineLarge
+            )
 
-        Spacer(Modifier.height(45.dp))
+            Text(
+                text = "Sign in to continue",
+                style = MaterialTheme.typography.titleLarge
+            )
+        }
 
-        //2. Email field.
+        //text field column
+        Column(
+            modifier = Modifier.padding(top = 50.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ){
 
-        OutlinedTextField(
-            value=email,
-            onValueChange = {
-                email=it
-            },
-            label = {
-                Text(
-                    text="Email"
-                )
-            },
-            placeholder = {
-                Text(
-                    text="Enter your email"
-                )
-            },
-            shape = RoundedCornerShape(10.dp)
-        )
-
-        Spacer(Modifier.height(15.dp))
-
-        Column(){
-            //3. Password field.
-
+            //email text box
             OutlinedTextField(
-                value = password,
+                modifier = Modifier.fillMaxWidth(),
+                value = email,
                 onValueChange = {
-                    password=it
+                    email = it
                 },
                 label = {
                     Text(
-                        text = "Password"
+                        text = "Email"
                     )
                 },
-                placeholder = {
-                    Text(
-                        text = "Enter your password"
+                shape = RoundedCornerShape(10.dp),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next
+                ),
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Email,
+                        contentDescription = "email"
                     )
                 },
-                shape = RoundedCornerShape(10.dp)
             )
 
-            //4. Forgot password button
-
-            TextButton(
-                onClick = {},
-                modifier = Modifier.align(Alignment.End),
-                contentPadding = PaddingValues.Zero
+            //password text box
+            Column(
+                verticalArrangement = Arrangement.Center,
             ) {
-                Text(
-                    text = "Forgot Password?"
+                OutlinedTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = password,
+                    onValueChange = {
+                        password = it
+                    },
+                    label = {
+                        Text(
+                            text = "Password"
+                        )
+                    },
+                    shape = RoundedCornerShape(10.dp),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Key,
+                            contentDescription="password"
+                        )
+                    },
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
+                                passwordVisibility=!passwordVisibility
+                            }
+                        ) {
+                            Icon(
+                                imageVector =
+                                    if(!passwordVisibility){
+                                        Icons.Default.Visibility
+                                    }else{
+                                        Icons.Default.VisibilityOff
+                                    }
+                                ,
+                                contentDescription=
+                                    if(!passwordVisibility){
+                                        "Password not visible"
+                                    }else{
+                                        "Password visible"
+                                    }
+
+                            )
+                        }
+                    },
+                    visualTransformation =
+                        if(passwordVisibility){
+                            //norm text
+                            VisualTransformation.None
+                        }else{
+                            //bullet text
+                            PasswordVisualTransformation('*')
+                        }
                 )
+
+                TextButton(
+                    onClick = {
+                        focusController.clearFocus()
+                        keyboardController?.hide()
+                    },
+                    modifier = Modifier.align(Alignment.End),
+                    contentPadding = PaddingValues.Zero
+                ) {
+                    Text(
+                        text = "Forgot Password?",
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.bodyLarge,
+                        textDecoration = TextDecoration.Underline
+                    )
+                }
             }
         }
 
-        Spacer(Modifier.height(10.dp))
-
-        //5. Login Button
-
+        //sign in button
         Button(
-            onClick = {},
-            modifier= Modifier
-                .fillMaxWidth()
-                .padding(24.dp)
+            onClick = {
+                focusController.clearFocus()
+                keyboardController?.hide()
+            },
+            modifier = Modifier.padding(top=25.dp).fillMaxWidth()
         ) {
             Text(
-                text="Login",
-                fontSize = 20.sp
+                modifier= Modifier.width(250.dp),
+                text = "Sign in",
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center
             )
         }
 
+        //login button
+        Row(
+            modifier = Modifier.padding(top = 13.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Already have an account?",
+                fontWeight = FontWeight.Bold
+            )
+
+            TextButton(
+                onClick = {
+                    focusController.clearFocus()
+                    keyboardController?.hide()
+                },
+                contentPadding = PaddingValues.Zero
+            ) {
+                Text(
+                    text = "Login",
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyLarge,
+                    textDecoration = TextDecoration.Underline
+                )
+            }
+        }
     }
 }

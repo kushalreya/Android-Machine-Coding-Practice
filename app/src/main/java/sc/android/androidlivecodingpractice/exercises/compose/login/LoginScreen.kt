@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,10 +34,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +50,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun LoginScreen(
@@ -58,9 +65,12 @@ fun LoginScreen(
     var emailError by remember { mutableStateOf<String?>(null) }
     var passwordError by remember { mutableStateOf<String?>(null) }
 
+    var isLoading by remember { mutableStateOf(false) }
+
     val focusController = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val scrollState = rememberScrollState()
+    val coroutineScope = rememberCoroutineScope()
 
     fun validateForm(): Boolean{
         if(email.isBlank()){
@@ -80,6 +90,24 @@ fun LoginScreen(
         }
 
         return (emailError==null && passwordError==null)
+    }
+
+    fun login(){
+        if(isLoading|| !validateForm()){
+            return
+        }
+        focusController.clearFocus()
+        keyboardController?.hide()
+
+        isLoading=true
+
+        coroutineScope.launch{
+            try{
+                delay(2.seconds)
+            }finally {
+                isLoading=false
+            }
+        }
     }
 
     //parent column
@@ -247,18 +275,31 @@ fun LoginScreen(
         //sign in button
         Button(
             onClick = {
-                validateForm()
-                focusController.clearFocus()
-                keyboardController?.hide()
+                login()
             },
-            modifier = Modifier.padding(top=25.dp).fillMaxWidth()
+            modifier = Modifier
+                .padding(top = 25.dp)
+                .fillMaxWidth(),
+            enabled = !isLoading
         ) {
-            Text(
-                modifier= Modifier.width(250.dp),
-                text = "Sign in",
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center
-            )
+            if(isLoading){
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    strokeCap = StrokeCap.Round,
+                    strokeWidth = 4.dp,
+                    gapSize = 4.dp,
+                    trackColor = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            }
+            else{
+                Text(
+                    modifier = Modifier.width(250.dp),
+                    text = "Sign in",
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
 
         //login button

@@ -1,5 +1,7 @@
 package sc.android.androidlivecodingpractice.exercises.compose.login
 
+import android.R.attr.password
+import android.util.Patterns
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -53,10 +55,32 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     var passwordVisibility by remember { mutableStateOf(false) }
 
+    var emailError by remember { mutableStateOf<String?>(null) }
+    var passwordError by remember { mutableStateOf<String?>(null) }
+
     val focusController = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val scrollState = rememberScrollState()
 
+    fun validateForm(): Boolean{
+        if(email.isBlank()){
+            emailError="Please enter your email"
+        }else if(!Patterns.EMAIL_ADDRESS.matcher(email).matches()){
+            emailError="Please enter a valid email"
+        }else{
+            emailError=null
+        }
+
+        if(password.isBlank()){
+            passwordError="Please enter your password"
+        }else if(password.length<8){
+            passwordError="password length should minimum 8."
+        }else{
+            passwordError=null
+        }
+
+        return (emailError==null && passwordError==null)
+    }
 
     //parent column
 
@@ -103,6 +127,7 @@ fun LoginScreen(
                 value = email,
                 onValueChange = {
                     email = it
+                    emailError=null
                 },
                 label = {
                     Text(
@@ -120,6 +145,14 @@ fun LoginScreen(
                         contentDescription = "email"
                     )
                 },
+                isError = emailError!=null,
+                supportingText = {
+                    emailError?.let {error->
+                        Text(
+                            text = error
+                        )
+                    }
+                }
             )
 
             //password text box
@@ -131,6 +164,7 @@ fun LoginScreen(
                     value = password,
                     onValueChange = {
                         password = it
+                        passwordError=null
                     },
                     label = {
                         Text(
@@ -178,8 +212,18 @@ fun LoginScreen(
                             VisualTransformation.None
                         }else{
                             //bullet text
-                            PasswordVisualTransformation('*')
+                            PasswordVisualTransformation('•')
                         }
+                    ,
+                    isError = passwordError!=null,
+                    supportingText = {
+                        passwordError?.let { error->
+                            Text(
+                                text = error
+                            )
+
+                        }
+                    }
                 )
 
                 TextButton(
@@ -203,6 +247,7 @@ fun LoginScreen(
         //sign in button
         Button(
             onClick = {
+                validateForm()
                 focusController.clearFocus()
                 keyboardController?.hide()
             },
